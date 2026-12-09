@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar Tuner | Free, open source | Sandy Music Lab</title>
+<meta name="description" content="A free microphone guitar tuner for guitar, bass, ukulele and more. It runs in your browser and nothing is recorded or uploaded.">
+<link rel="canonical" href="https://sandymusiclab.com/tools/guitar-tuner/">
+<script>(function(){var t='light';try{t=localStorage.getItem('sml-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}if(t==='dark')document.documentElement.setAttribute('data-theme','dark')})()</script>
+<style>
+/* Base styles and colors */
+:root{--bg:#f4f7fc;--bg2:#e6eefa;--ink:#0b1a33;--mut:#44546f;--b:#0066d6;--b2:#007efc;--gold:#f5b335;--goldt:#8a5800;--gl:rgba(255,255,255,.7);--gls:#fff;--gll:rgba(11,26,51,.1);--sh:0 10px 30px -12px rgba(11,40,90,.25);--btnt:#fff;--r:20px;--f:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+[data-theme=dark]{--bg:#040d1d;--bg2:#071a38;--ink:#eef4ff;--mut:#b4c2de;--b:#5aaeff;--b2:#3b9bff;--goldt:#ffd27a;--gl:rgba(12,34,70,.62);--gls:#0c2246;--gll:rgba(255,255,255,.12);--sh:0 12px 34px -12px rgba(0,0,0,.6);--btnt:#04101f;color-scheme:dark}
+*,:after,:before{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);line-height:1.5}
+.page{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.top h1{font-size:1.5rem;margin:0}
+.top a{color:var(--b)}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--gll);color:var(--mut);font-size:.92rem}
+.foot a{color:var(--b)}
+.theme-btn{background:var(--gls);color:var(--ink);border:1px solid var(--gll);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Tool styles */
+:root{--bg:#f4f7fc;--bg2:#e6eefa;--ink:#0b1a33;--mut:#44546f;--b:#0066d6;--b2:#007efc;--gold:#f5b335;--goldt:#8a5800;--gl:rgba(255,255,255,.7);--gls:#fff;--gll:rgba(11,26,51,.1);--sh:0 10px 30px -12px rgba(11,40,90,.25);--btnt:#fff;--r:20px;--f:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;color-scheme:light;--sml-bg:var(--bg);--sml-t:var(--ink);--sml-s:var(--mut);--sml-b:var(--b);--sml-b2:var(--b2);--sml-gold:var(--gold);--sml-goldt:var(--goldt);--sml-line:var(--gll);--sml-card:var(--gl);--sml-card2:var(--gls);--sml-btnt:var(--btnt)}
+[data-theme=dark]{--bg:#040d1d;--bg2:#071a38;--ink:#eef4ff;--mut:#b4c2de;--b:#5aaeff;--b2:#3b9bff;--goldt:#ffd27a;--gl:rgba(12,34,70,.62);--gls:#0c2246;--gll:rgba(255,255,255,.12);--sh:0 12px 34px -12px rgba(0,0,0,.6);--btnt:#04101f;color-scheme:dark}
+*,:after,:before{box-sizing:border-box}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{max-width:100%;height:auto}
+a{color:var(--b);text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--b) 45%,transparent)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{color:var(--ink)}
+h2,h3,h4{line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(30px,6vw,54px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:.3em 0}
+.chips{margin-top:8px}
+.entry-content>*{margin-block:0 1.1em}
+.entry-content h2{font-size:clamp(24px,3.6vw,34px);font-weight:800;margin-top:1.8em;padding-left:.55em;border-left:4px solid var(--gold)}
+.entry-content h3{font-size:clamp(20px,2.6vw,24px);margin-top:1.5em}
+.entry-content li{margin:.3em 0}
+.entry-content img{border-radius:14px}
+.entry-content blockquote{margin-inline:0;padding:14px 20px;border-left:4px solid var(--b);background:var(--gl);border-radius:0 14px 14px 0}
+.entry-content code,.entry-content pre{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.entry-content pre{background:var(--bg2);padding:16px;border-radius:14px;overflow:auto;position:relative}
+.btn,button[type=submit],input[type=submit]{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;font:700 16px/1 var(--f);text-decoration:none;cursor:pointer;background:linear-gradient(135deg,var(--b),var(--b2));color:var(--btnt);transition:transform .2s,box-shadow .2s}
+.btn:hover,button[type=submit]:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--b) 70%,transparent)}
+.entry-content table{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:16px}
+.entry-content td,.entry-content th{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--gll);min-width:110px}
+.entry-content th,.entry-content thead td{background:linear-gradient(135deg,var(--b),var(--b2));color:var(--btnt);font-weight:700}
+.entry-content tr:last-child td{border-bottom:0}
+.entry-content tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--b) 5%,transparent)}
+@media (min-width:1100px){.entry-content table{min-width:0}}
+table ins{display:none!important}
+input[type=email],input[type=search],input[type=text],input[type=url],textarea{width:100%;background:var(--gls);color:var(--ink);border:1px solid var(--gll);border-radius:14px;padding:12px 14px;font:16px var(--f)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){body{font-size:17px}}
+figcaption{color:var(--mut);font-size:14px;text-align:center}
+h1,h2,h3{text-wrap:balance}
+.entry-content p{text-wrap:pretty}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+::selection{background:color-mix(in srgb,var(--gold) 45%,transparent)}
+::view-transition-old(root){animation:vt-out .22s ease both}
+::view-transition-new(root){animation:vt-in .38s cubic-bezier(.22,1,.36,1) both}
+.entry-content th[aria-sort]{cursor:pointer;user-select:none}
+.entry-content th[aria-sort]:after{content:" ↕";opacity:.6;font-size:.85em}
+.entry-content th[aria-sort=ascending]:after{content:" ↑";opacity:1}
+.entry-content th[aria-sort=descending]:after{content:" ↓";opacity:1}
+:root{interpolate-size:allow-keywords}
+kbd{border:1px solid var(--gll)}
+kbd{color:var(--mut)}
+kbd{font:600 12px var(--f);padding:2px 6px;border-bottom-width:2px;border-radius:6px}
+mark{background:color-mix(in srgb,var(--gold) 40%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.strings{display:grid;gap:11px;margin:18px auto 6px;max-width:420px;touch-action:pan-y}
+.strings i{display:block;height:calc(1px + var(--w,1px));background:linear-gradient(90deg,var(--goldt),var(--gold),var(--goldt));border-radius:2px;cursor:pointer;transform-origin:50% 50%}
+.strings i:nth-child(1){--w:3px}
+.strings i:nth-child(2){--w:2.5px}
+.strings i:nth-child(3){--w:2px}
+.strings i:nth-child(4){--w:1.5px}
+.strings i:nth-child(5){--w:1px}
+.strings i:nth-child(6){--w:.5px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 8px}
+.entry-content :is(h2,h3) span[id],.entry-content :is(h2,h3)[id]{scroll-margin-top:96px}
+[data-theme=dark] .entry-content :is(div,p,section)[style*="background-color:#f"],[data-theme=dark] .entry-content :is(div,p,section)[style*="background: #f"],[data-theme=dark] .entry-content :is(div,p,section)[style*="background:#f"]{color:#0b1a33}
+[data-theme=dark] .entry-content [style*="background:#f"] :is(p,strong,b,em,li,h2,h3,h4):not([style*=color]){color:inherit}
+[data-theme=dark] .entry-content :is([style*="color:#000"],[style*="color: #000"],[style*="color:#111"],[style*="color: #111"],[style*="color:#1d1d1f"],[style*="color: #1d1d1f"],[style*="color:#222"],[style*="color: #222"],[style*="color:#333"],[style*="color: #333"],[style*="color:#444"],[style*="color: #444"],[style*="color:black"],[style*="color: black"],[style*="color:rgb(0,0,0)"],[style*="color: rgb(0, 0, 0)"]):not([style*=background]){color:var(--ink)!important}
+@media (max-width:959px){body,html{overflow-x:clip!important;max-width:100%}.entry-content{overflow-x:clip}table ins{display:none!important}}
+.smlt{--tc:rgba(255,255,255,.8);--tcs:#fff;--tl:rgba(11,26,51,.1);--tin:#fff;--tth:#e6eefa;--thi:#fff6e0;--tout1:#0b1a33;--tout2:#0f2550;--tglow:rgba(0,126,252,.14);--tbsh:#004ea6;--tgsh:#b77d12;--tqa:#fff;max-width:900px;margin:0 auto;padding:8px 0 40px;color:var(--ink);font-family:var(--f)}
+[data-theme=dark] .smlt{--tc:rgba(12,34,70,.66);--tcs:#0c2246;--tl:rgba(255,255,255,.13);--tin:#071a38;--tth:#0f2a55;--thi:rgba(245,179,53,.16);--tout1:#020814;--tout2:#061633;--tglow:rgba(90,174,255,.2);--tbsh:#003f8a;--tgsh:#9a6608;--tqa:#0c2246}
+.smlt h1{font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.15;margin:.25em 0 .2em;letter-spacing:-.02em}
+.smlt h2{font-size:1.45rem;margin:2em 0 .5em}
+.smlt h3{font-size:1.1rem;margin:1.4em 0 .4em}
+.smlt .fx{position:relative;background:var(--tc);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--tl);border-radius:20px;box-shadow:var(--sh);isolation:isolate;transition:transform .25s ease,box-shadow .25s ease}
+.smlt .fx::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--sa,0deg),#0066d6,#f5b335,#3b9bff,#0066d6);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2}
+.smlt .fx::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),var(--tglow),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none;z-index:-1}
+.smlt .fx:hover::before,.smlt .fx:focus-within::before{opacity:1;animation:smlt-spin 4s linear infinite}
+.smlt .fx:hover::after{opacity:1}
+.smlt .tool{padding:22px;margin:22px 0}
+.smlt label{font-weight:650;display:block;margin:.7em 0 .3em;font-size:.95rem}
+.smlt select,.smlt input,.smlt textarea{font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--tl);border-radius:14px;background:var(--tin);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s}
+.smlt select:focus,.smlt input:focus,.smlt textarea:focus{outline:0;border-color:var(--b2);box-shadow:0 0 0 4px rgba(0,126,252,.22)}
+.smlt textarea{min-height:180px;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.smlt .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.smlt .btn,.smlt button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 20px;background:linear-gradient(180deg,#007efc,#0066d6);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--tbsh),0 8px 18px -8px rgba(0,102,214,.6);transition:transform .08s,box-shadow .08s,filter .2s;text-decoration:none;display:inline-block;touch-action:manipulation}
+.smlt .btn:hover,.smlt button:hover{filter:brightness(1.08);color:#fff}
+.smlt .btn:active,.smlt button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tbsh)}
+.smlt button.alt{background:var(--tcs);color:var(--ink);box-shadow:0 4px 0 var(--tl);border:1px solid var(--tl)}
+.smlt button.alt:active{box-shadow:0 1px 0 var(--tl)}
+.smlt .btn.gold,.smlt button.gold{background:linear-gradient(180deg,#ffc95a,#f5b335);color:#2a1a00;box-shadow:0 4px 0 var(--tgsh),0 8px 18px -8px rgba(245,179,53,.7)}
+.smlt .btn.gold:hover,.smlt button.gold:hover{color:#2a1a00}
+.smlt .gold:active{box-shadow:0 1px 0 var(--tgsh)}
+.smlt button:focus-visible,.smlt .btn:focus-visible,.smlt a:focus-visible{outline:3px solid #f5b335;outline-offset:3px}
+.smlt .mut{color:var(--mut);font-size:.92rem}
+.smlt .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.smlt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0}
+.smlt th,.smlt td{padding:9px 12px;border:0;border-bottom:1px solid var(--tl);text-align:left;white-space:nowrap;color:var(--ink);background:transparent}
+.smlt th{background:var(--tth);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.smlt tr.hi td{background:var(--thi);font-weight:700}
+.smlt .tap{width:132px;height:132px;border-radius:50%;font-size:1.15rem;display:grid;place-items:center;line-height:1.15}
+.smlt .tap:active{transform:scale(.95)}
+.smlt details{background:var(--tcs);border:1px solid var(--tl);border-radius:14px;padding:12px 16px;margin:10px 0}
+.smlt summary{font-weight:650;cursor:pointer}
+.smlt a{color:var(--b)}
+@media (max-width:700px){.smlt .tap{width:100%;height:74px;border-radius:999px}}
+@media (hover:none),(prefers-reduced-motion:reduce){.smlt .fx{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.smlt .fx:hover::before,.smlt .fx:focus-within::before{animation:none}.smlt *{transition:none!important}}
+.smlt .note{font-size:.85rem;color:var(--mut);border-top:1px dashed var(--tl);padding-top:8px;margin-top:12px}
+.smlt td sub{font-size:.7em;color:var(--mut)}
+.smlt .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.smlt{scroll-margin-top:90px}
+.smlt [id]{scroll-margin-top:90px}
+@media (max-width:900px){.smlt{padding-top:18px}}
+#tu-app{--tu-k:#9aa3b2;--tu-face:#fff;--tu-face2:#eef3fb;--tu-grid:rgba(11,26,51,.18);--tu-wood:#000;padding:18px;border-radius:22px}
+[data-theme=dark] #tu-app{--tu-face:#0a1d3d;--tu-face2:#061633;--tu-grid:rgba(255,255,255,.18)}
+#tu-app .tu-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#tu-app .tu-mic{font-size:1.15rem;font-weight:800;min-height:56px;padding:0 26px;border-radius:999px}
+#tu-app .tu-priv{font-size:.85rem;color:var(--mut);margin:6px 0 0;display:flex;gap:6px;align-items:flex-start}
+#tu-app .tu-err{background:#fde8e6;color:#8a1c12;border-radius:12px;padding:10px 14px;margin:10px 0 0;font-weight:600}
+[data-theme=dark] #tu-app .tu-err{background:#3a1410;color:#ffc9c0}
+#tu-app .tu-stage{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:14px;align-items:start}
+@media (max-width:720px){#tu-app{padding:12px}#tu-app .tu-stage{grid-template-columns:1fr}}
+#tu-app .tu-meter{background:linear-gradient(180deg,var(--tu-face),var(--tu-face2));border:1px solid var(--tl);border-radius:20px;padding:12px 12px 14px;text-align:center;box-shadow:inset 0 0 0 3px transparent}
+#tu-app.tu-ok .tu-meter{box-shadow:inset 0 0 0 3px #22aa55,0 0 0 4px rgba(34,170,85,.18)}
+#tu-app .tu-gauge{width:100%;max-width:440px;display:block;margin:0 auto}
+#tu-app .tu-tick{stroke:var(--mut);stroke-width:2}
+#tu-app .tu-tick.maj{stroke:var(--ink);stroke-width:3}
+#tu-app .tu-tl{fill:var(--mut);font:700 13px var(--f)}
+#tu-app #tu-needle{color:var(--tu-k)}
+#tu-app #tu-needle path{fill:currentColor}
+#tu-app .tu-hub{fill:var(--ink)}
+#tu-app.tu-idle #tu-needle{opacity:.35}
+#tu-app .tu-read{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:2px;line-height:1}
+#tu-app .tu-note{font:900 clamp(4.2rem,15vw,6.4rem)/1 var(--f);color:var(--tu-k);letter-spacing:-.04em}
+#tu-app .tu-oct{font:800 1.6rem var(--f);color:var(--mut)}
+#tu-app .tu-nums{display:flex;justify-content:center;gap:14px;font:700 1.05rem var(--f);font-variant-numeric:tabular-nums;color:var(--ink);margin:6px 0}
+#tu-app .tu-state{display:inline-block;margin-top:4px;padding:8px 18px;border-radius:999px;font-weight:800;font-size:1.05rem;background:var(--tu-k);color:#fff;min-width:12ch}
+#tu-app.tu-idle .tu-state{background:var(--tl);color:var(--mut)}
+#tu-app.tu-ok .tu-state{background:#1f9d4f}
+#tu-app .tu-tgt{color:var(--mut);font-size:.9rem;margin-top:8px}
+#tu-app .tu-histw{margin-top:12px;text-align:left}
+#tu-app .tu-histw small{color:var(--mut);font-size:.78rem}
+#tu-app #tu-hist{display:block;width:100%;height:74px;border-radius:12px;background:var(--tin);border:1px solid var(--tl)}
+#tu-app .tu-side{display:flex;flex-direction:column;gap:10px}
+#tu-app .tu-headw{background:linear-gradient(180deg,var(--tu-face),var(--tu-face2));border:1px solid var(--tl);border-radius:20px;padding:8px}
+#tu-app #tu-head{width:100%;max-width:340px;display:block;margin:0 auto}
+#tu-app .tu-wood{stroke:rgba(0,0,0,.35);stroke-width:2}
+#tu-app .tu-nut{fill:#f4ecd8}
+#tu-app .tu-neck{fill:#2b1709}
+#tu-app .tu-str{stroke:#c9ccd3;fill:none}
+#tu-app .tu-str.on{stroke:#ffcf4a;stroke-width:4}
+#tu-app .tu-post{fill:#d8dbe2;stroke:#777}
+#tu-app .tu-shaft{stroke:#b9bcc4;stroke-width:6}
+#tu-app .tu-peg{cursor:pointer;outline:none}
+#tu-app .tu-pegb{fill:#e9ecf2;stroke:#8b93a3;stroke-width:2}
+#tu-app .tu-pegt{font:800 17px var(--f);fill:#1a2333;pointer-events:none}
+#tu-app .tu-peg:hover .tu-pegb{fill:#fff;stroke:var(--b,#007efc)}
+#tu-app .tu-peg:focus-visible .tu-pegb{stroke:var(--b,#007efc);stroke-width:4}
+#tu-app .tu-peg:active .tu-pegb{fill:#dfe6f3}
+#tu-app .tu-peg.on .tu-pegb{fill:#ffcf4a;stroke:#b77d12;stroke-width:3;filter:drop-shadow(0 0 8px rgba(255,190,40,.9))}
+#tu-app .tu-auto{width:100%}
+#tu-app .tu-lbl{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 8px}
+#tu-app .tu-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#tu-app .tu-wrapc{flex-wrap:wrap}
+#tu-app .tu-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--tl);background:var(--tcs);color:var(--ink);font:600 .95rem var(--f);cursor:pointer;text-align:left;box-shadow:none}
+#tu-app .tu-ichip{flex-direction:row;align-items:center;gap:8px}
+#tu-app .tu-ic{font-size:1.35rem}
+#tu-app .tu-chip small{color:var(--mut);font-weight:600;font-size:.78rem}
+#tu-app .tu-chip:hover{border-color:var(--b,#007efc)}
+#tu-app .tu-chip[aria-pressed=true]{background:#0b1a33;color:#fff;border-color:#0b1a33}
+#tu-app .tu-chip[aria-pressed=true] small{color:#c9d6ee}
+[data-theme=dark] #tu-app .tu-chip[aria-pressed=true]{background:#ffcf4a;color:#1a1200;border-color:#ffcf4a}
+[data-theme=dark] #tu-app .tu-chip[aria-pressed=true] small{color:#4a3600}
+#tu-app .tu-set{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media (max-width:560px){#tu-app .tu-set{grid-template-columns:1fr}}
+#tu-app .tu-set label{font-weight:700;display:flex;justify-content:space-between}
+#tu-app input[type=range]{width:100%;min-height:40px;accent-color:#1f9d4f}
+#tu-app .tu-linkb{background:none;border:0;color:var(--b,#007efc);text-decoration:underline;padding:0;min-height:auto;font-size:.85rem;cursor:pointer;box-shadow:none}
+@media (min-width:721px){#tu-app #tu-inst{flex-wrap:wrap}}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{0%{opacity:0;transform:translateY(12px)}}
+@keyframes circ{0%{clip-path:circle(0 at var(--tx,90%) var(--ty,30px))}to{clip-path:circle(150vmax at var(--tx,90%) var(--ty,30px))}}
+@keyframes spin{to{--ang:360deg}}
+@keyframes smlt-spin{to{--sa:360deg}}
+
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><h1>Guitar Tuner</h1><span><button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle dark mode">Light / dark</button></span></div>
+<div class="st smlt" data-tool="guitar-tuner"><div>
+<section class="fx tool tu-idle" id="tu-app" aria-label="Guitar and instrument tuner">
+<div class="tu-top"><button type="button" class="tu-mic" id="tu-mic" aria-pressed="false">🎤 Start tuner</button> <p class="tu-priv"><span aria-hidden="true">🔒</span><span>Private: the microphone starts only when you tap Start, and the sound is analysed on your device. No audio is recorded or sent anywhere.</span></p></div>
+<p class="tu-err" id="tu-err" role="alert" hidden></p>
+<div class="tu-stage"><div class="tu-meter"><svg class="tu-gauge" viewBox="0 0 320 190" aria-hidden="true"><path d="M12.3 144.0 A150 150 0 0 1 80.5 42.8" stroke="#e0473a" stroke-width="14" fill="none"/><path d="M80.5 42.8 A150 150 0 0 1 139.1 21.5" stroke="#f2a531" stroke-width="14" fill="none"/><path d="M139.1 21.5 A150 150 0 0 1 180.9 21.5" stroke="#22aa55" stroke-width="14" fill="none"/><path d="M180.9 21.5 A150 150 0 0 1 239.5 42.8" stroke="#f2a531" stroke-width="14" fill="none"/><path d="M239.5 42.8 A150 150 0 0 1 307.7 144.0" stroke="#e0473a" stroke-width="14" fill="none"/><line class="tu-tick maj" x1="22.1" y1="145.7" x2="49.7" y2="150.6"/><text class="tu-tl" x="63.5" y="158.0" text-anchor="middle">-50</text><line class="tu-tick" x1="26.9" y1="126.7" x2="42.1" y2="131.7"/><line class="tu-tick" x1="34.2" y1="108.6" x2="48.5" y2="115.6"/><line class="tu-tick" x1="43.9" y1="91.7" x2="57.2" y2="100.7"/><line class="tu-tick" x1="56.0" y1="76.3" x2="67.9" y2="87.0"/><line class="tu-tick maj" x1="70.0" y1="62.8" x2="88.0" y2="84.2"/><text class="tu-tl" x="97.0" y="99.9" text-anchor="middle">-25</text><line class="tu-tick" x1="85.8" y1="51.3" x2="94.3" y2="64.8"/><line class="tu-tick" x1="103.1" y1="42.1" x2="109.6" y2="56.7"/><line class="tu-tick" x1="121.4" y1="35.4" x2="125.8" y2="50.8"/><line class="tu-tick" x1="140.5" y1="31.4" x2="142.7" y2="47.2"/><line class="tu-tick maj" x1="160.0" y1="30.0" x2="160.0" y2="58.0"/><text class="tu-tl" x="160.0" y="77.0" text-anchor="middle">0</text><line class="tu-tick" x1="179.5" y1="31.4" x2="177.3" y2="47.2"/><line class="tu-tick" x1="198.6" y1="35.4" x2="194.2" y2="50.8"/><line class="tu-tick" x1="216.9" y1="42.1" x2="210.4" y2="56.7"/><line class="tu-tick" x1="234.2" y1="51.3" x2="225.7" y2="64.8"/><line class="tu-tick maj" x1="250.0" y1="62.8" x2="232.0" y2="84.2"/><text class="tu-tl" x="223.0" y="99.9" text-anchor="middle">+25</text><line class="tu-tick" x1="264.0" y1="76.3" x2="252.1" y2="87.0"/><line class="tu-tick" x1="276.1" y1="91.7" x2="262.8" y2="100.7"/><line class="tu-tick" x1="285.8" y1="108.6" x2="271.5" y2="115.6"/><line class="tu-tick" x1="293.1" y1="126.7" x2="277.9" y2="131.7"/><line class="tu-tick maj" x1="297.9" y1="145.7" x2="270.3" y2="150.6"/><text class="tu-tl" x="256.5" y="158.0" text-anchor="middle">+50</text><text class="tu-tl" x="22" y="186">♭ flat</text><text class="tu-tl" x="298" y="186" text-anchor="end">sharp ♯</text><g id="tu-needle" transform="rotate(0 160 170)"><path d="M157 170 L160 32 L163 170 Z"/><circle cx="160" cy="170" r="13"/></g><circle class="tu-hub" cx="160" cy="170" r="5"/></svg>
+<div class="tu-read"><span class="tu-note" id="tu-note">–</span><span class="tu-oct" id="tu-oct"></span></div>
+<div class="tu-nums"><span id="tu-hz">– Hz</span><span id="tu-c">0.0¢</span></div>
+<span class="tu-state" id="tu-state">Tap Start, then play a string</span>
+<div class="tu-tgt" id="tu-tgt"></div>
+<div class="tu-histw"><canvas id="tu-hist" aria-label="Pitch history: cents off over the last 6 seconds" role="img"></canvas><small>Pitch drift, last 6 seconds (green band = within ±5 cents)</small></div></div>
+<div class="tu-side"><div class="tu-headw" id="tu-headwrap"><svg id="tu-head" role="group" aria-label="Headstock: tap a tuning peg to select that string and hear its note"></svg></div>
+<button type="button" class="alt tu-auto" id="tu-auto" aria-pressed="true">Auto-detect string: on</button></div></div>
+<p class="vh" id="tu-live" aria-live="polite"></p>
+<div class="tu-lbl" id="tu-il">Instrument</div><div class="tu-chips" id="tu-inst" role="group" aria-labelledby="tu-il"></div>
+<div><div class="tu-lbl" id="tu-tl">Tuning</div><div class="tu-chips tu-wrapc" id="tu-tun" role="group" aria-labelledby="tu-tl"></div></div>
+<div class="tu-set"><div><label for="tu-a4">Reference pitch A4 <span id="tu-a4v">440 Hz</span></label><input type="range" id="tu-a4" min="432" max="446" step="1" value="440"><button type="button" class="tu-linkb" id="tu-a4r">Reset to 440 Hz</button></div>
+<div><label for="tu-sens">Mic sensitivity <span id="tu-sensv">Medium</span></label><input type="range" id="tu-sens" min="1" max="10" step="1" value="6"><span class="mut" style="font-size:.85rem">Lower it in a noisy room so background sound is ignored.</span></div></div>
+</section>
+</div></div>
+<p class="foot">Free and open source (MIT). <a href="https://sandymusiclab.com/tools/guitar-tuner/">Live version on sandymusiclab.com</a>. Made by <a href="https://sandymusiclab.com">Sandy Music Lab</a>. <a href="https://github.com/davidsandyofficial/guitar-tuner">Source code</a>.</p>
+</div>
+<script>
+(function(){/* SML tuner pitch core: YIN (de Cheveigné & Kawahara) with parabolic interpolation + octave-error guard.
+   Range ~28 Hz (bass B0) to ~2.1 kHz. Pure function; works in browser and Node. */
+var SMLPitch=(function(){
+  function yin(buf,sr,opt){ opt=opt||{}; var th=opt.threshold||0.12, fmin=opt.fmin||28, fmax=opt.fmax||2100, gate=opt.gate==null?0.006:opt.gate;
+    var n=buf.length,i,t,rms=0; for(i=0;i<n;i++)rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/n); if(rms<gate)return null;
+    var maxT=Math.min(Math.floor(sr/fmin),Math.floor(n/2)-2), minT=Math.max(2,Math.floor(sr/fmax)), W=n-maxT-1;
+    var d=new Float32Array(maxT+2), c=new Float32Array(maxT+2);
+    for(t=1;t<=maxT+1;t++){ var s=0; for(i=0;i<W;i++){ var x=buf[i]-buf[i+t]; s+=x*x; } d[t]=s; }
+    c[0]=1; var run=0; for(t=1;t<=maxT+1;t++){ run+=d[t]; c[t]=run>0?d[t]*t/run:1; }
+    var best=-1; for(t=minT;t<=maxT;t++){ if(c[t]<th){ while(t+1<=maxT&&c[t+1]<c[t])t++; best=t; break; } }
+    if(best<0){ var m=1e9; for(t=minT;t<=maxT;t++)if(c[t]<m){m=c[t];best=t;} if(m>0.35)return null; }
+    var a=c[best-1],b=c[best],e=c[best+1],den=a+e-2*b, tt=den>0?best+(a-e)/(2*den):best;
+    /* precision refinement: the k-th multiple of the period has k times the resolution. Find the raw-difference
+       minimum near k*tt (largest k that fits) and interpolate there. */
+    var k=Math.floor(maxT/tt); if(k>1){ var cen=Math.round(k*tt), lo=Math.max(2,cen-2), hi=Math.min(maxT,cen+2), bi=lo;
+      for(t=lo;t<=hi;t++)if(d[t]<d[bi])bi=t;
+      if(bi>lo&&bi<hi){ var p=d[bi-1],q=d[bi],r=d[bi+1],dn=p+r-2*q; var tk=dn>0?bi+(p-r)/(2*dn):bi; if(Math.abs(tk/k-tt)<0.5)tt=tk/k; } }
+    return {freq:sr/tt, clarity:Math.max(0,1-b), rms:rms}; }
+  var N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  function note(f,a4){ var m=69+12*Math.log2(f/(a4||440)), r=Math.round(m); return {name:N[((r%12)+12)%12],octave:Math.floor(r/12)-1,midi:r,cents:(m-r)*100}; }
+  function freqOf(midi,a4){ return (a4||440)*Math.pow(2,(midi-69)/12); }
+  function centsOff(f,target){ return 1200*Math.log2(f/target); }
+  function midiOf(s){ var m=/^([A-G])(#|b)?(-?\d)$/.exec(s); if(!m)return null; var k=N.indexOf(m[1])+(m[2]==='#'?1:m[2]==='b'?-1:0); return 12*(+m[3]+1)+k; }
+  return {yin:yin,note:note,freqOf:freqOf,centsOff:centsOff,midiOf:midiOf,NOTES:N};
+})();
+if(typeof module!=='undefined')module.exports=SMLPitch;
+
+/* SML Guitar & Instrument Tuner UI (theme 1.2.29). Needs SMLPitch (pitch.js is concatenated before this file).
+   Mic starts only on click; audio is analysed in the browser and never sent anywhere. Only motion: needle + history graph. */
+(function(){
+var R=document.getElementById('tu-app'); if(!R||!window.SMLPitch&&typeof SMLPitch==='undefined')return; var P=SMLPitch;
+var $=function(id){return document.getElementById(id)}, NS='http://www.w3.org/2000/svg';
+var I={
+ g6:{n:'Guitar (6-string)',ic:'🎸',t:{'Standard':'E2 A2 D3 G3 B3 E4','Drop D':'D2 A2 D3 G3 B3 E4','Half-step down (Eb)':'Eb2 Ab2 Db3 Gb3 Bb3 Eb4','Whole-step down (D)':'D2 G2 C3 F3 A3 D4','Drop C#':'C#2 G#2 C#3 F#3 A#3 D#4','Drop C':'C2 G2 C3 F3 A3 D4','Drop B':'B1 F#2 B2 E3 G#3 C#4','Double drop D':'D2 A2 D3 G3 B3 D4','DADGAD':'D2 A2 D3 G3 A3 D4','Open G':'D2 G2 D3 G3 B3 D4','Open D':'D2 A2 D3 F#3 A3 D4','Open E':'E2 B2 E3 G#3 B3 E4','Open C':'C2 G2 C3 G3 C4 E4','Open A':'E2 A2 E3 A3 C#4 E4','C standard':'C2 F2 A#2 D#3 G3 C4'}},
+ g7:{n:'Guitar (7-string)',ic:'🎸',t:{'Standard':'B1 E2 A2 D3 G3 B3 E4','Drop A':'A1 E2 A2 D3 G3 B3 E4','Half-step down':'A#1 D#2 G#2 C#3 F#3 A#3 D#4'}},
+ b4:{n:'Bass (4-string)',ic:'🎻',t:{'Standard':'E1 A1 D2 G2','Drop D':'D1 A1 D2 G2','Half-step down':'D#1 G#1 C#2 F#2','D standard':'D1 G1 C2 F2'}},
+ b5:{n:'Bass (5-string)',ic:'🎻',t:{'Standard':'B0 E1 A1 D2 G2','High C':'E1 A1 D2 G2 C3','Drop A':'A0 E1 A1 D2 G2'}},
+ uk:{n:'Ukulele',ic:'🌺',t:{'Standard (GCEA)':'G4 C4 E4 A4','Low G':'G3 C4 E4 A4','D tuning (ADF#B)':'A4 D4 F#4 B4','Baritone (DGBE)':'D3 G3 B3 E4'}},
+ vn:{n:'Violin',ic:'🎻',t:{'Standard':'G3 D4 A4 E5'}},
+ va:{n:'Viola',ic:'🎻',t:{'Standard':'C3 G3 D4 A4'}},
+ vc:{n:'Cello',ic:'🎻',t:{'Standard':'C2 G2 D3 A3'}},
+ md:{n:'Mandolin',ic:'🪕',t:{'Standard':'G3 D4 A4 E5'}},
+ bj:{n:'Banjo (5-string)',ic:'🪕',t:{'Open G':'G4 D3 G3 B3 D4','Double C':'G4 C3 G3 C4 D4','Open D':'F#4 D3 F#3 A3 D4','Standard C':'G4 C3 G3 B3 D4'}},
+ ch:{n:'Chromatic',ic:'🎵',t:{'Any note':''}}
+};
+var S={inst:'g6',tun:'Standard',a4:440,sens:6,str:-1,auto:true};
+try{var sv=JSON.parse(localStorage.getItem('sml-tuner')||'{}'); for(var k in sv) if(k in S) S[k]=sv[k];}catch(e){}
+if(!I[S.inst])S.inst='g6'; if(!(S.tun in I[S.inst].t))S.tun=Object.keys(I[S.inst].t)[0]; S.a4=Math.min(446,Math.max(432,+S.a4||440));
+function save(){ try{localStorage.setItem('sml-tuner',JSON.stringify(S))}catch(e){} }
+function strings(){ var s=I[S.inst].t[S.tun]; return s?s.split(' ').map(function(n){var m=P.midiOf(n);return {n:n,m:m,f:P.freqOf(m,S.a4)}}):[]; }
+function nice(n){ return n.replace('#','♯').replace(/([A-G])b/,'$1♭'); }
+
+/* ---------- pickers ---------- */
+function chips(){ var a=$('tu-inst'); a.innerHTML=''; Object.keys(I).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.className='tu-chip tu-ichip'; b.setAttribute('aria-pressed',k===S.inst);
+  b.innerHTML='<span class="tu-ic" aria-hidden="true">'+I[k].ic+'</span>'+I[k].n; b.onclick=function(){S.inst=k;S.tun=Object.keys(I[k].t)[0];S.str=-1;S.auto=true;save();all();}; a.appendChild(b); });
+  var t=$('tu-tun'); t.innerHTML=''; Object.keys(I[S.inst].t).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.className='tu-chip'; b.setAttribute('aria-pressed',k===S.tun);
+  var notes=I[S.inst].t[k]; b.innerHTML='<b>'+k+'</b>'+(notes?'<small>'+notes.replace(/\d/g,'').split(' ').map(nice).join(' ')+'</small>':''); b.onclick=function(){S.tun=k;S.str=-1;S.auto=true;save();all();}; t.appendChild(b); });
+  t.parentNode.hidden=S.inst==='ch'; }
+
+/* ---------- headstock SVG ---------- */
+function el(n,a,p){ var e=document.createElementNS(NS,n); for(var k in a)e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e; }
+var pegs=[];
+function headstock(){ var sv=$('tu-head'), st=strings(); sv.innerHTML=''; pegs=[]; var n=st.length; $('tu-headwrap').hidden=!n; $('tu-auto').hidden=!n; if(!n)return;
+  var W=320,H=330; sv.setAttribute('viewBox','0 0 '+W+' '+H);
+  var L=Math.ceil(n/2), cx=W/2, top=24, nut=H-40, hw=62, rowH=(nut-top-40)/Math.max(L,1);
+  var d=el('defs',{},sv), g=el('linearGradient',{id:'tuwood',x1:0,y1:0,x2:1,y2:1},d); el('stop',{offset:0,'stop-color':'#7a4a24'},g); el('stop',{offset:1,'stop-color':'#3d220e'},g);
+  el('path',{d:'M'+(cx-hw+8)+' '+nut+' L'+(cx-hw)+' '+(top+30)+' Q'+cx+' '+(top-14)+' '+(cx+hw)+' '+(top+30)+' L'+(cx+hw-8)+' '+nut+' Z',fill:'url(#tuwood)',class:'tu-wood'},sv);
+  el('rect',{x:cx-hw+4,y:nut,width:2*hw-8,height:10,rx:2,class:'tu-nut'},sv);
+  el('rect',{x:cx-hw+12,y:nut+10,width:2*hw-24,height:H-nut-10,class:'tu-neck'},sv);
+  var sp=(2*hw-36)/(n-1||1);
+  st.forEach(function(s,i){ // i=0 lowest string. Low strings left side bottom-up like a 3+3 headstock
+    var left=i<L, row=left?(L-1-i):(i-L), py=top+40+row*rowH+rowH/2, px=left?cx-hw-34:cx+hw+34, postx=left?cx-hw+22:cx+hw-22, sx=cx-hw+18+i*sp;
+    var line=el('path',{d:'M'+sx+' '+H+' L'+sx+' '+nut+' L'+postx+' '+py,class:'tu-str','stroke-width':Math.max(1,3.2-i*0.4)},sv);
+    el('circle',{cx:postx,cy:py,r:6,class:'tu-post'},sv);
+    el('line',{x1:postx,y1:py,x2:px,y2:py,class:'tu-shaft'},sv);
+    var b=el('g',{class:'tu-peg',role:'button',tabindex:0,'aria-label':'String '+(n-i)+', '+s.n+' ('+s.f.toFixed(2)+' Hz). Select and play reference tone'},sv);
+    el('ellipse',{cx:px,cy:py,rx:28,ry:20,class:'tu-pegb'},b);
+    var tx=el('text',{x:px,y:py+6,'text-anchor':'middle',class:'tu-pegt'},b); tx.textContent=nice(s.n.replace(/-?\d$/,''));
+    var on=function(){ S.str=i; S.auto=false; save(); mark(); tone(s.f); say('Selected '+s.n+', '+s.f.toFixed(1)+' hertz'); };
+    b.addEventListener('click',on); b.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();on();} if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); var j=(i+(e.key==='ArrowRight'?1:-1)+n)%n; pegs[j].b.focus(); } });
+    pegs.push({b:b,l:line}); });
+  mark(); }
+function mark(){ pegs.forEach(function(p,i){ p.b.classList.toggle('on',i===S.str); p.l.classList.toggle('on',i===S.str); p.b.setAttribute('aria-pressed',i===S.str); });
+  var a=$('tu-auto'); a.setAttribute('aria-pressed',S.auto); a.textContent=S.auto?'Auto-detect string: on':'Auto-detect string: off (tap to turn on)'; }
+
+/* ---------- reference tone ---------- */
+var AC=null; function ctx(){ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; AC=new C(); } if(AC.state==='suspended')AC.resume(); return AC; }
+function tone(f){ try{ var c=ctx(), t=c.currentTime, o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain(), lp=c.createBiquadFilter();
+  o.type='triangle'; o.frequency.value=f; o2.type='sine'; o2.frequency.value=f*2; lp.type='lowpass'; lp.frequency.value=Math.min(4000,f*6);
+  var g2=c.createGain(); g2.gain.value=.25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(lp); lp.connect(c.destination);
+  var v=f<70?.5:.3; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.02); g.gain.setValueAtTime(v,t+1.4); g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+  o.start(t); o2.start(t); o.stop(t+2.5); o2.stop(t+2.5); }catch(e){} }
+
+/* ---------- meter ---------- */
+var needle=$('tu-needle'), arc=$('tu-glow');
+function col(c){ var a=Math.min(Math.abs(c),30)/30; return 'hsl('+Math.round(130*(1-a))+' 78% '+(46-6*(1-a))+'%)'; }
+function draw(c,live){ var cl=Math.max(-50,Math.min(50,c)); needle.setAttribute('transform','rotate('+(cl*1.6)+' 160 170)');
+  var k=col(c); needle.style.color=k; R.style.setProperty('--tu-k',k); R.classList.toggle('tu-ok',live&&Math.abs(c)<=3); }
+
+/* ---------- history graph (last 6 s) ---------- */
+var cv=$('tu-hist'), cx2=cv.getContext('2d'), hist=[], HS=6000;
+function graph(now){ var w=cv.clientWidth, h=cv.clientHeight, dp=window.devicePixelRatio||1; if(cv.width!==w*dp){cv.width=w*dp;cv.height=h*dp;}
+  var g=cx2; g.setTransform(dp,0,0,dp,0,0); g.clearRect(0,0,w,h); var cs=getComputedStyle(R), y=function(c){return h/2-Math.max(-50,Math.min(50,c))/50*(h/2-4)};
+  g.fillStyle='rgba(34,170,85,.16)'; g.fillRect(0,y(5),w,y(-5)-y(5)); g.strokeStyle=cs.getPropertyValue('--tu-grid')||'#8884'; g.lineWidth=1; g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+  while(hist.length&&now-hist[0].t>HS)hist.shift(); g.lineWidth=2.5; g.lineJoin='round'; var prev=null;
+  hist.forEach(function(p){ var x=w-(now-p.t)/HS*w; if(p.c==null){prev=null;return;} if(prev){ g.strokeStyle=col(p.c); g.beginPath(); g.moveTo(prev.x,prev.y); g.lineTo(x,y(p.c)); g.stroke(); } prev={x:x,y:y(p.c)}; }); }
+
+/* ---------- audio loop ---------- */
+var stream=null, an=null, buf=null, raf=0, fq=[], ema=null, last=0, lastSay=0, lastMsg='';
+function say(m){ $('tu-live').textContent=m; }
+function gate(){ return 0.024*Math.pow(0.68,S.sens-1); } // sens 1..10 -> 0.024..0.0007 RMS
+function loop(){ raf=requestAnimationFrame(loop); var now=performance.now(); an.getFloatTimeDomainData(buf);
+  var st=strings(), lo=st.length?Math.min.apply(0,st.map(function(s){return s.f})):28, fmin=Math.max(26,Math.min(60,lo*0.7));
+  var r=P.yin(buf,AC.sampleRate,{gate:gate(),fmin:fmin,threshold:.12});
+  if(r&&r.clarity>.82){ fq.push(r.freq); if(fq.length>5)fq.shift(); var m=fq.slice().sort(function(a,b){return a-b})[fq.length>>1];
+    var tgt=null; if(st.length){ if(S.auto){ var bi=0,bd=1e9; st.forEach(function(s,i){var d=Math.abs(P.centsOff(m,s.f)); if(d<bd){bd=d;bi=i;}}); if(bd<700){ if(bi!==S.str){S.str=bi;mark();} } } tgt=st[S.str]||null; }
+    var nn=P.note(m,S.a4), c=tgt?P.centsOff(m,tgt.f):nn.cents; if(ema==null||Math.abs(c-ema)>30)ema=c; else ema+=0.35*(c-ema);
+    $('tu-note').textContent=nice(nn.name); $('tu-oct').textContent=nn.octave; $('tu-hz').textContent=m.toFixed(2)+' Hz';
+    $('tu-c').textContent=(ema>0?'+':ema<0?'−':'')+Math.abs(ema).toFixed(1)+'¢';
+    var ok=Math.abs(ema)<=3; $('tu-state').textContent=ok?'✓ In tune':(ema<0?'▲ Tune up (flat)':'▼ Tune down (sharp)');
+    $('tu-tgt').textContent=tgt?'Target '+nice(tgt.n)+' · '+tgt.f.toFixed(2)+' Hz':'Chromatic · A4 = '+S.a4+' Hz';
+    draw(ema,true); R.classList.remove('tu-idle'); last=now; hist.push({t:now,c:ema});
+    var msg=(tgt?nice(tgt.n):nice(nn.name)+nn.octave)+(ok?' in tune':', '+Math.abs(Math.round(ema))+' cents '+(ema<0?'flat, tune up':'sharp, tune down'));
+    if(msg!==lastMsg&&now-lastSay>1500){ say(msg); lastMsg=msg; lastSay=now; }
+  } else { fq=[]; if(now-last>1200){ R.classList.add('tu-idle'); R.classList.remove('tu-ok'); ema=null; $('tu-state').textContent='Play a string'; } hist.push({t:now,c:null}); }
+  graph(now); }
+function start(){ var b=$('tu-mic'), e=$('tu-err'); e.hidden=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ e.hidden=false; e.textContent='Your browser does not allow microphone access on this page. Try the latest Chrome, Safari, Edge or Firefox.'; return; }
+  b.disabled=true; b.textContent='Asking for microphone…';
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    stream=s; var c=ctx(), src=c.createMediaStreamSource(s), hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=20; an=c.createAnalyser(); an.fftSize=8192; src.connect(hp); hp.connect(an); buf=new Float32Array(an.fftSize);
+    b.disabled=false; b.textContent='■ Stop tuner'; b.setAttribute('aria-pressed','true'); R.classList.add('tu-on'); say('Tuner listening. Play one string.'); loop();
+  }).catch(function(x){ b.disabled=false; b.textContent='🎤 Start tuner'; e.hidden=false;
+    e.textContent=(x&&x.name==='NotAllowedError')?'Microphone blocked. Tap the lock or mic icon in the address bar, allow the microphone for this site, then tap Start again.':(x&&x.name==='NotFoundError')?'No microphone found. Plug in or enable a mic (or use your phone), then tap Start.':'Could not start the microphone ('+(x&&x.name||'error')+'). Close other apps using the mic and try again.'; }); }
+function stop(){ cancelAnimationFrame(raf); if(stream)stream.getTracks().forEach(function(t){t.stop()}); stream=null; var b=$('tu-mic'); b.textContent='🎤 Start tuner'; b.setAttribute('aria-pressed','false'); R.classList.remove('tu-on','tu-ok'); R.classList.add('tu-idle'); say('Tuner stopped.'); }
+$('tu-mic').onclick=function(){ stream?stop():start(); };
+$('tu-auto').onclick=function(){ S.auto=!S.auto; save(); mark(); };
+var a4=$('tu-a4'), sn=$('tu-sens');
+function ctl(){ a4.value=S.a4; $('tu-a4v').textContent=S.a4+' Hz'; sn.value=S.sens; $('tu-sensv').textContent=S.sens<=3?'Low (noisy room)':S.sens>=8?'High (quiet room)':'Medium'; }
+a4.oninput=function(){ S.a4=+a4.value; save(); ctl(); headstock(); }; sn.oninput=function(){ S.sens=+sn.value; save(); ctl(); };
+$('tu-a4r').onclick=function(){ S.a4=440; save(); ctl(); headstock(); };
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&stream)stop(); });
+function all(){ chips(); headstock(); ctl(); $('tu-tgt').textContent=strings().length?'Tap a peg to hear its note':'Chromatic · A4 = '+S.a4+' Hz'; }
+all(); draw(0,false); graph(performance.now());
+window.SMLTuner={state:S,instruments:I};
+})();
+})();
+</script>
+<script>
+document.getElementById('theme-toggle').addEventListener('click',function(){var d=document.documentElement,dark=d.getAttribute('data-theme')==='dark';if(dark)d.removeAttribute('data-theme');else d.setAttribute('data-theme','dark');try{localStorage.setItem('sml-theme',dark?'light':'dark')}catch(e){}});
+</script>
+</body>
+</html>
